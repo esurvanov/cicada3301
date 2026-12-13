@@ -1,0 +1,8 @@
+[submodule "repos/cicada-solvers_The-Complete-Cicada3301-Archive"]
+	path = repos/cicada-solvers_The-Complete-Cicada3301-Archive
+	url = https://github.com/cicada-solvers/The-Complete-Cicada3301-Archive.git
+	shallow = true
+[submodule "repos/krisyotam_cicada3301"]
+	path = repos/krisyotam_cicada3301
+	url = https://github.com/krisyotam/cicada3301.git
+	shallow = true
