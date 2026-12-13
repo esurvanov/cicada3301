@@ -39,7 +39,7 @@
 | Картинка | `outguess -r` | Совпало с `assets/*.out` архива | PGP-подпись | Дата подписи (UTC, `TZ=UTC gpg --verify`) |
 |---|---|---|---|---|
 | `cicada-original-4chan.jpg` | 1221 байт | да (`cicada.jpg.out`) | верна, 7A35090F | 2012-01-08 22:34:35 |
-| `1CcV1.jpg` | 535 байт | да | — (не подписано; ссылка на Reddit + книжный код) | — |
+| `1CcV1.jpg` (первая картинка, «Hello. We are looking for…») | 535 байт | да | — (не подписано; ссылка на Reddit + книжный код) | — |
 | `8D7hN.jpg` | 1041 байт | да | верна, 7A35090F | 2012-01-07 10:07:51 |
 | `KXLOP.jpg` | 1089 байт | да | верна, 7A35090F | 2012-01-05 03:46:03 |
 | `NHYLD.jpg` | 1079 байт | да | верна, 7A35090F | 2012-01-11 07:22:18 |
@@ -72,30 +72,30 @@
 **Остаток сомнения:** `[код]` подпись верна при любом тексте строки `Version:` (2017: `CicadaPG v.3301`) — значит, эта строка задаётся
 свободно и программу не доказывает.
 
-## H3. Простые числа 509 × 503 — размеры не первой картинки, а более поздней (final.jpg)
+## H3. Простые числа 509 и 503 — размеры не первой картинки, а более поздней (final.jpg)
 
-**Статус:** `[?]` `[LINK|найти final.jpg в repos/ и снять размеры sips]`
+**Статус:** `[NO]` (`[код]`: 509 × 503 — размеры именно первой картинки 2012 года «Hello. We are looking for highly intelligent individuals…», файл `1CcV1.jpg`) `[LINK|sh tools-local/verify_step1.sh]`
 
 | Вид | Довод | Где |
 |---|---|---|
-| `[код]` | первая картинка с 4chan в архиве — 530 × 322 | `sips -g pixelWidth -g pixelHeight repos/krisyotam_cicada3301/puzzles/2012/images/cicada-original-4chan.jpg` |
+| `[код]` | картинка `1CcV1.jpg` с текстом «Hello. We are looking for highly intelligent individuals…» — 509 × 503 пикселей; три копии в двух архивах одинаковы (SHA-256 `870353b8fbe4d1dd…`) | `sh tools-local/verify_step1.sh`; `shasum -a 256` по трём копиям |
 | `[мат]` | 509 × 503 × 3301 = 845 145 127; 509 и 503 — простые | вычисление |
-| `[архив]` | в записи телефона сказано про «original final.jpg» | `repos/krisyotam_cicada3301/puzzles/2012/PUZZLE-2012.md:31` |
+| `[код]` | файл `cicada-original-4chan.jpg` из архива krisyotam — 530 × 322, но это не первая картинка (гипотеза H4 о файле `cicada-original-4chan.jpg`) | `sips -g pixelWidth -g pixelHeight repos/krisyotam_cicada3301/puzzles/2012/images/cicada-original-4chan.jpg` |
+| `[архив]` | в записи телефона, по пересказу архива krisyotam, сказано про «original final.jpg» | `repos/krisyotam_cicada3301/puzzles/2012/PUZZLE-2012.md:31` |
 
-**Остаток сомнения:** копия в архиве могла быть пережата или обрезана при перезаливке.
+Прежняя ошибка: размеры снимались с файла `cicada-original-4chan.jpg`, который архив krisyotam назвал первой картинкой с 4chan, а это более поздний этап.
 
-## H4. Файл `images/cicada-original-4chan.jpg` в архиве — не первая картинка задачи, а более поздняя
+## H4. Файл `images/cicada-original-4chan.jpg` из архива krisyotam — не первая картинка задачи 2012 года, а более поздняя
 
-**Статус:** `[?]` `[LINK|найти в repos/ другую копию первой картинки 4 января 2012 и прогнать outguess; сверить по [ист]: тред 4chan 2012-01-04]`
+**Статус:** `[ОК]` (`[код]`) `[LINK|sh tools-local/verify_h1.sh; sh tools-local/verify_step1.sh]`
 
 | Вид | Довод | Где |
 |---|---|---|
-| `[код]` | `outguess -r` из `cicada-original-4chan.jpg` даёт 12 координат + «3301», подпись от 2012-01-08 22:34 UTC — позже старта 2012-01-04 | `sh tools-local/verify_h1.sh` |
-| `[код]` | `images/cicada.jpg` и `images/cicada-original-4chan.jpg` — один и тот же файл (одинаковый SHA-256 `ac0b53594ac8084b…`) | `shasum -a 256 repos/krisyotam_cicada3301/puzzles/2012/images/cicada*.jpg` |
-| `[архив]` | в `assets/cicada.jpg.out` — 12 строк GPS-координат и «3301», то есть содержимое более позднего этапа (по описанию, точек на карте было 14) | `repos/krisyotam_cicada3301/puzzles/2012/assets/cicada.jpg.out:4-16`, `PUZZLE-2012.md:38` |
-| `[архив]` | первая картинка, по описанию, вела к ссылке через шифр Цезаря | `repos/krisyotam_cicada3301/puzzles/2012/PUZZLE-2012.md:15` |
+| `[код]` | первая картинка задачи — `1CcV1.jpg`: на ней текст «Hello. We are looking for highly intelligent individuals… There is a message hidden in this image… 3301» | открыть `repos/krisyotam_cicada3301/puzzles/2012/images/1CcV1.jpg` |
+| `[код]` | OutGuess из `cicada-original-4chan.jpg` извлекает 12 строк GPS-координат и «3301» с подписью ключа Cicada 7A35090F от 2012-01-08 22:34 UTC — содержимое этапа с плакатами, на 4 дня позже старта 2012-01-04 | `sh tools-local/verify_h1.sh` |
+| `[код]` | `images/cicada.jpg` и `images/cicada-original-4chan.jpg` в архиве krisyotam — один и тот же файл (SHA-256 `ac0b53594ac8084b…`) | `shasum -a 256 repos/krisyotam_cicada3301/puzzles/2012/images/cicada*.jpg` |
 
-**Остаток сомнения:** картинка могла быть выложена на 4chan позже, в том же треде; «original» в имени файла — слово составителя архива.
+**Остаток сомнения:** что картинку `1CcV1.jpg` опубликовали первой, 4 января 2012 на 4chan, — `[архив]` и `[вики]`; доказано только, что на ней текст-приглашение и что с неё начинается цепочка шифров (гипотеза H22 о первом шаге).
 
 ---
 
@@ -206,7 +206,7 @@
 | Часть | Статус | Вид | Довод |
 |---|---|---|---|
 | все подписанные сообщения архива 2012–2017 подписаны одним ключом 7A35090F | `[ОК]` | `[код]` | 24 из 26 подписанных файлов обоих архивов проходят проверку; 2 не проходят — это испорченные копии одного сообщения 2013 года (потеряна пустая строка), а целая копия с той же подписью проходит; `sh tools-local/verify_pgp.sh` |
-| **каждая** головоломка подписана | `[?]` | — | архив может не содержать неподписанные этапы; текст, извлечённый OutGuess из картинки 2012 года с уткой (`1CcV1.jpg`), не подписан |
+| **каждая** головоломка подписана | `[?]` | — | архив может не содержать неподписанные этапы; текст, который OutGuess извлекает из первой картинки 2012 года «Hello…» (`1CcV1.jpg`), не подписан |
 
 ## H17. Были два музыкальных произведения: «The Instar Emergence» и «Interconnectedness»
 
@@ -256,3 +256,27 @@
 | `[код]` | та же подпись (`iQIcBAEBAgAGBQJQ5QoZ…`) в `book code pastebin.txt` и `C5G2fNPR.txt` — проходит (GOODSIG) | там же |
 | `[код]` | отличие от верной копии: потеряна пустая строка после `Hash:`, изменены пробелы в конце строк | `diff` двух файлов без `\r` |
 | `[код]` | то же повреждение у `Hidden content of original image (January 4th 2013).txt` в первом архиве | `sh tools-local/verify_pgp.sh` |
+
+## H22. Первый шаг головоломки 2012 года: картинка «Hello…» → шифр Цезаря → картинка-утка; настоящее сообщение — OutGuess → Reddit
+
+**Статус:** `[ОК]` (`[код]`, каждый переход повторяется командой) `[LINK|sh tools-local/verify_step1.sh]`
+
+```mermaid
+flowchart LR
+  A["1CcV1.jpg, 509 × 503<br/>«Hello. We are looking for<br/>highly intelligent individuals…»"] -->|текст после конца JPEG:<br/>TIBERIVS CLAVDIVS CAESAR says ...| B["шифр Цезаря:<br/>каждый символ − 4"]
+  B --> C["http://i.imgur.com/m9sYK.jpg"]
+  C --> D["m9sYK.jpg — утка:<br/>«WOOPS. Just decoys this way.<br/>…can't guess how to get the message out»<br/>OutGuess: сообщения нет"]
+  A -->|OutGuess -r| E["«Here is a book code…<br/>reddit.com/r/a2e7j6ic78h0j»<br/>+ таблица книжного кода; без подписи"]
+```
+*Схема: первый шаг 2012 года; каждый переход проверен командой `sh tools-local/verify_step1.sh` на файлах архива krisyotam.*
+
+| Шаг | Вид | Что получено | Где |
+|---|---|---|---|
+| 1 | `[код]` | картинка `1CcV1.jpg`, 509 × 503, текст-приглашение «Hello… There is a message hidden in this image… 3301» | открыть `repos/krisyotam_cicada3301/puzzles/2012/images/1CcV1.jpg` |
+| 2 | `[код]` | после конца изображения в файле дописан открытый текст `TIBERIVS CLAVDIVS CAESAR says "lxxt>33m2mqkyv2gsq3q=w]O2ntk"` | `sh tools-local/verify_step1.sh` |
+| 3 | `[код]` | сдвиг каждого символа на 4 назад (шифр Цезаря, на него указывает имя Тиберия Клавдия Цезаря) даёт `http://i.imgur.com/m9sYK.jpg` | там же |
+| 4 | `[код]` | `m9sYK.jpg` — утка с надписью «WOOPS. Just decoys this way. Looks like you can't guess how to get the message out.»; OutGuess из неё ничего не извлекает — ложный след | там же; открыть `repos/krisyotam_cicada3301/puzzles/2012/images/m9sYK.jpg` |
+| 5 | `[гум]` | «guess how to get the message **out**» — подсказка на название программы OutGuess | надпись на утке |
+| 6 | `[код]` | OutGuess из первой картинки `1CcV1.jpg` извлекает «Here is a book code. To find the book, and more information, go to http://www.reddit.com/r/a2e7j6ic78h0j/» и таблицу чисел книжного кода; подписи PGP нет | там же |
+
+**Остаток сомнения:** что именно так шли участники в январе 2012 и что адрес imgur тогда вёл на утку — `[архив]`; доказано, что все переходы содержатся в самих файлах.
