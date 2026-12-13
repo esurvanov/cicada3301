@@ -16,7 +16,7 @@
   6. эмодзи нет в .md файлах репы и в скриптах tools-local;
   7. каждый снимок в sources/ описан в sources/README.md, и его SHA-256 совпадает с записанным;
   8. дата последнего аудита по смыслу («Аудит по смыслу: ГГГГ-ММ-ДД» в HYPOTHESES.md) — не старше 7 дней (иначе предупреждение);
-  9. (--full) скрипты tools-local/verify_*.sh завершаются без ошибки и дают ожидаемые числа.
+  9. (--full) скрипты tools-local/verify_*.sh и verify_all_sigs.py завершаются без ошибки и дают ожидаемые числа.
 """
 import datetime
 import hashlib
@@ -32,7 +32,8 @@ STRONG = ('`[код]`', '`[мат]`', '`[ист]`')
 AUDIT_MAX_DAYS = 7
 EXPECT = {  # скрипт: (подстрока, минимальное число вхождений в выводе)
     'verify_pgp.sh': ('GOODSIG', 24),
-    'verify_h1.sh': ('GOODSIG', 4),
+    'verify_h1.sh': ('GOODSIG', 5),
+    'verify_all_sigs.py': ('верных ключом 7A35090F: 285', 1),
     'verify_step1.sh': ('http://i.imgur.com/m9sYK.jpg', 1),
 }
 
@@ -155,7 +156,7 @@ def main():
         for script, (needle, need) in EXPECT.items():
             p = os.path.join(ROOT, 'tools-local', script)
             try:
-                r = subprocess.run(['sh', p], cwd=ROOT, capture_output=True, text=True, timeout=300)
+                r = subprocess.run((['python3', '-I', p] if script.endswith('.py') else ['sh', p]), cwd=ROOT, capture_output=True, text=True, timeout=300)
             except subprocess.TimeoutExpired:
                 err(f'{script}: не завершился за 300 с')
                 continue

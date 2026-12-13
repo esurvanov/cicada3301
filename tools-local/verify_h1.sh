@@ -21,7 +21,7 @@ gpg --batch -q --import "$KEY" 2>/dev/null
 gpg --batch --with-colons --fingerprint | grep -q "fpr:::::::::$FPR:" || { echo "ключ в архиве не совпадает с $FPR"; exit 1; }
 
 printf '%-28s %-6s %-10s %s\n' "картинка" "байт" "архив" "подпись"
-for f in cicada-original-4chan.jpg 1CcV1.jpg 8D7hN.jpg KXLOP.jpg NHYLD.jpg; do
+for f in cicada-original-4chan.jpg 1CcV1.jpg 8D7hN.jpg KXLOP.jpg NHYLD.jpg vjuNp.jpg; do
   cp "$SRC/images/$f" "$W/$f"
   ( ulimit -t 30; "$OG" -r "$W/$f" "$W/$f.out" >/dev/null 2>&1 ) || true
   ref="$SRC/assets/$f.out"; [ "$f" = cicada-original-4chan.jpg ] && ref="$SRC/assets/cicada.jpg.out"
