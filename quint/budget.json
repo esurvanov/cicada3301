@@ -1,0 +1,72 @@
+{
+  "total_seconds": 600,
+  "apalache_port": 8877,
+  "memory_mb": {
+    "node": 1536,
+    "jvm": 1536
+  },
+  "ref": {
+    "claims": 40,
+    "measured": "2026-12-13"
+  },
+  "hard": {
+    "claims_per_file": 400,
+    "links_total": 600,
+    "links_per_hyp": 8,
+    "chain_depth": 8,
+    "qnt_lines": 200,
+    "run_steps": 20,
+    "run_samples": 5000,
+    "verify_steps": 10,
+    "verify_modules": [
+      "lifecycle"
+    ]
+  },
+  "stages": {
+    "typecheck": {
+      "timeout": 120,
+      "ref_seconds": 3,
+      "scale": "claims2"
+    },
+    "test_rules": {
+      "timeout": 60,
+      "ref_seconds": 2,
+      "scale": "const"
+    },
+    "test_lifecycle": {
+      "timeout": 60,
+      "ref_seconds": 2,
+      "scale": "const"
+    },
+    "run_lifecycle": {
+      "timeout": 120,
+      "ref_seconds": 4,
+      "scale": "const"
+    },
+    "verify_lifecycle": {
+      "timeout": 240,
+      "ref_seconds": 10,
+      "scale": "const"
+    },
+    "run_checks": {
+      "timeout": 60,
+      "ref_seconds": 2,
+      "scale": "claims2_links"
+    },
+    "run_images": {
+      "timeout": 60,
+      "ref_seconds": 2,
+      "scale": "claims2"
+    },
+    "run_pgp": {
+      "timeout": 60,
+      "ref_seconds": 2,
+      "scale": "claims2"
+    },
+    "run_wiki": {
+      "timeout": 60,
+      "ref_seconds": 2,
+      "scale": "claims2"
+    }
+  }
+}

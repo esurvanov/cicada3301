@@ -16,7 +16,9 @@
   6. эмодзи нет в .md файлах репы и в скриптах tools-local;
   7. каждый снимок в sources/ описан в sources/README.md, и его SHA-256 совпадает с записанным;
   8. дата последнего аудита по смыслу («Аудит по смыслу: ГГГГ-ММ-ДД» в HYPOTHESES.md) — не старше 7 дней (иначе предупреждение);
-  9. (--full) скрипты tools-local/verify_*.sh и verify_all_sigs.py завершаются без ошибки и дают ожидаемые числа.
+  9. Quint: quint/check.sh не находит противоречий и укладывается в бюджет времени (без --full — только проверки
+     над данными, с --full — и автоматы порядка работы);
+ 10. (--full) скрипты tools-local/verify_*.sh и verify_all_sigs.py завершаются без ошибки и дают ожидаемые числа.
 """
 import datetime
 import hashlib
@@ -166,8 +168,41 @@ def main():
             elif got < need:
                 err(f'{script}: «{needle}» {got} раз, ожидалось не меньше {need}')
 
+    # Потолки бюджета Quint: пределы в quint/budget.json нельзя поднять выше этих значений (раздел 2.3 CLAUDE.md).
+    import json
+    ceil = {'total_seconds': 600, 'claims_per_file': 400, 'links_total': 600, 'links_per_hyp': 8, 'chain_depth': 8,
+            'qnt_lines': 200, 'run_steps': 20, 'run_samples': 5000, 'verify_steps': 10}
+    bj = json.load(open(os.path.join(ROOT, 'quint', 'budget.json'), encoding='utf-8'))
+    if bj['total_seconds'] > ceil['total_seconds']:
+        err(f'quint/budget.json: total_seconds {bj["total_seconds"]} больше потолка {ceil["total_seconds"]}')
+    for k, v in ceil.items():
+        if k != 'total_seconds' and bj['hard'].get(k, 10 ** 9) > v:
+            err(f'quint/budget.json: предел {k} = {bj["hard"].get(k)} больше потолка {v}')
+    if bj['hard'].get('verify_modules') != ['lifecycle']:
+        err(f'quint/budget.json: полный перебор разрешён только для lifecycle, а записано {bj["hard"].get("verify_modules")}')
+    for name, st in bj['stages'].items():
+        if st['timeout'] > 240:
+            err(f'quint/budget.json: таймер этапа {name} = {st["timeout"]} с больше потолка 240 с')
+
+    # Quint: поиск противоречий в моделях (quint/check.sh) под ограничителем времени quint/budget.py.
+    # --full — всё, включая автоматы порядка работы; иначе — только проверки над данными (QUICK=1).
+    qenv = dict(os.environ)
+    if not full:
+        qenv['QUICK'] = '1'
+    try:
+        r = subprocess.run(['sh', os.path.join(ROOT, 'quint', 'check.sh'), H], cwd=ROOT, env=qenv,
+                           capture_output=True, text=True, timeout=660)
+        qcode, qout = r.returncode, r.stdout
+    except subprocess.TimeoutExpired:
+        qcode, qout = 3, 'не завершился за 660 с'
+    if qcode != 0:
+        what = {1: 'найдены противоречия', 2: 'ошибка генератора или инструмента', 3: 'бюджет времени превышен'}.get(qcode, f'код {qcode}')
+        bad = [l for l in qout.splitlines() if 'НАРУШЕНО' in l or 'ОШИБКА' in l or 'БЮДЖЕТ' in l or l.startswith('  - ')]
+        err(f'Quint: {what}: ' + '; '.join(bad[:6]))
+    quint_note = ' Quint: ' + ('все модели' if full else 'проверки над данными') + (' — противоречий нет' if qcode == 0 else ' — см. ошибки')
+
     print(f'Гипотез: {len(secs)} — [ОК] {stat["[ОК]"]}, [NO] {stat["[NO]"]}, [?] {stat["[?]"]}, разделено {stat["разделено"]}'
-          + (' (скрипты проверки прогнаны)' if full else ''))
+          + (' (скрипты проверки прогнаны)' if full else '') + '.' + quint_note)
     if todo and not brief:
         print('Ждут проверки (есть [?]): ' + ', '.join(todo))
     for e in errors:

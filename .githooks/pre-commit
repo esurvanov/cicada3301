@@ -2,4 +2,9 @@
 # Перед коммитом: механический аудит HYPOTHESES.md и файлов репы. Ошибки блокируют коммит.
 # Подключение (один раз на клон): git config core.hooksPath .githooks
 cd "$(git rev-parse --show-toplevel)" || exit 1
-python3 -I tools-local/audit_hypotheses.py --brief
+# Меняются модели Quint или ограничитель — полный прогон, иначе быстрый (проверки над данными).
+if git diff --cached --name-only | grep -q '^quint/'; then
+  python3 -I tools-local/audit_hypotheses.py --brief --full
+else
+  python3 -I tools-local/audit_hypotheses.py --brief
+fi
