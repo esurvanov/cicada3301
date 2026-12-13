@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && echo '[Аудит гипотез при старте сессии: python3 -I tools-local/audit_hypotheses.py --full]' && (python3 -I tools-local/audit_hypotheses.py --full || true)",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}
